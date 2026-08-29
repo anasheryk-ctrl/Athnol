@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATHLON — Connect. Compete. Grow.</title>
+    <style>
+        :root {
+            --bg-dark: #050706;
+            --card-bg: #0d130e;
+            --card-border: #18241b;
+            --accent-green: #30e330;
+            --accent-green-bright: #a8ff00;
+            --accent-green-dim: rgba(168, 255, 0, 0.12);
+            --text-main: #f5f7f5;
+            --text-muted: #8e9e91;
+            --nav-bg: #090e0a;
+            --input-bg: #141c15;
+            --gold: #ffd700;
+            --danger: #ff4d4d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #000;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* App Frame */
+        .app-frame {
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            max-height: 940px;
+            background-color: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 50px rgba(48, 227, 48, 0.15);
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+        }
+
+        @media (min-width: 900px) {
+            .app-frame {
+                border-radius: 28px;
+                height: 92vh;
+            }
+        }
+
+        /* Top Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background-color: rgba(9, 14, 10, 0.95);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .logo-icon {
+            color: var(--accent-green-bright);
+            font-weight: 900;
+            font-size: 22px;
+            filter: drop-shadow(0 0 8px var(--accent-green));
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            color: #fff;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .role-badge {
+            font-size: 10px;
+            font-weight: 800;
+            background: var(--accent-green-dim);
+            color: var(--accent-green-bright);
+            border: 1px solid var(--accent-green);
+            padding: 4px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .btn-auth-header {
+            background-color: var(--accent-green-bright);
+            color: #000;
+            font-weight: 900;
+            font-size: 11px;
+            padding: 6px 12px;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Scroll Area */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 75px;
+            scroll-behavior: smooth;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Nav Tab Strip */
+        .sub-nav-strip {
+            display: flex;
+            background: var(--nav-bg);
+            border-bottom: 1px solid var(--card-border);
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding: 6px 10px;
+            gap: 6px;
+        }
+        .sub-nav-strip::-webkit-scrollbar { display: none; }
+
+        .sub-nav-btn {
+            background: none;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .sub-nav-btn.active {
+            background-color: var(--card-bg);
+            color: var(--accent-green-bright);
+            border-color: var(--card-border);
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 66px;
+            background-color: rgba(9, 14, 10, 0.95);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--card-border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 40;
+            padding: 0 4px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            color: var(--text-muted);
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            background: none;
+            border: none;
+            flex: 1;
+            transition: color 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--accent-green-bright);
+        }
+
+        .nav-item-icon { font-size: 18px; }
+
+        .nav-item-add {
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-green-bright));
+            color: #000;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 900;
+            box-shadow: 0 0 14px rgba(48, 227, 48, 0.4);
+            margin-bottom: 10px;
+        }
+
+        /* Story Carousel */
+        .story-bar {
+            display: flex;
+            gap: 12px;
+            padding: 12px 14px;
+            overflow-x: auto;
+            border-bottom: 1px solid var(--card-border);
+            scrollbar-width: none;
+        }
+        .story-bar::-webkit-scrollbar { display: none; }
+
+        .story-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .story-avatar-wrapper {
+            position: relative;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            padding: 2px;
+            background: linear-gradient(135deg, var(--accent-green-bright), var(--card-border));
+        }
+
+        .story-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--bg-dark);
+        }
+
+        .add-story-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--accent-green-bright);
+            color: #000;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 12px;
+        }
+
+        /* Cards & Lists */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 14px;
+            margin: 10px 14px;
+        }
+
+        .post-card {
+            background-color: var(--card-bg);
+            border-top: 1px solid var(--card-border);
+            border-bottom: 1px solid var(--card-border);
+            padding: 14px;
+            margin-bottom: 10px;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .post-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid var(--accent-green);
+        }
+
+        .post-user-info h4 {
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .post-user-info p {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .post-text {
+            font-size: 13px;
+            line-height: 1.45;
+            margin-bottom: 10px;
+        }
+
+        .post-media {
+            width: 100%;
+            border-radius: 12px;
+            max-height: 300px;
+            object-fit: cover;
+            margin-bottom: 10px;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 18px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .post-action-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .post-action-btn.liked { color: var(--accent-green-bright); }
+
+        /* Search & Filters */
+        .search-bar {
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 9px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 14px;
+        }
+
+        .search-bar input {
+            background: none;
+            border: none;
+            color: #fff;
+            width: 100%;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .filter-tags {
+            display: flex;
+            gap: 6px;
+            padding: 0 14px 10px 14px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .filter-tags::-webkit-scrollbar { display: none; }
+
+        .tag {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 5px 12px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .tag.active {
+            background-color: var(--accent-green-bright);
+            color: #000;
+            font-weight: 800;
+            border-color: var(--accent-green-bright);
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: var(--card-bg);
+            margin: 6px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+        }
+
+        .list-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Buttons */
+        .btn-small {
+            background-color: var(--accent-green-bright);
+            color: #000;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .btn-small-outline {
+            background: transparent;
+            color: var(--accent-green-bright);
+            border: 1px solid var(--accent-green);
+            padding: 6px 14px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-green-bright));
+            color: #000;
+            font-weight: 900;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 13px;
+            margin-top: 8px;
+            box-shadow: 0 0 12px rgba(48, 227, 48, 0.3);
+        }
+
+        /* Recovery System Modules */
+        .recovery-header-card {
+            background: linear-gradient(135deg, #0e1c11 0%, #0a140c 100%);
+            border: 1px solid var(--accent-green);
+            border-radius: 16px;
+            padding: 16px;
+            margin: 12px 14px;
+        }
+
+        .progress-meter-container {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 12px;
+        }
+
+        .progress-circle {
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent-green-bright) 68%, #18241b 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-circle-inner {
+            width: 50px;
+            height: 50px;
+            background: var(--bg-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 14px;
+            color: var(--accent-green-bright);
+        }
+
+        .exercise-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--input-bg);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border: 1px solid var(--card-border);
+        }
+
+        .checkbox-custom {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 2px solid var(--accent-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+            color: #000;
+            font-weight: 900;
+        }
+
+        .checkbox-custom.checked {
+            background-color: var(--accent-green-bright);
+        }
+
+        /* Profile Details */
+        .profile-cover {
+            height: 105px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(9,14,10,1) 100%), url('https://images.unsplash.com/photo-1530549387789-4c1017266635?w=600') center/cover;
+        }
+
+        .profile-header-info {
+            text-align: center;
+            padding: 0 14px 14px 14px;
+        }
+
+        .profile-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid var(--accent-green-bright);
+            margin-top: -40px;
+            object-fit: cover;
+            background: #000;
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 12px 0;
+            background: var(--card-bg);
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+        }
+
+        .stat-item { text-align: center; }
+        .stat-val { font-weight: 900; font-size: 15px; color: #fff; }
+        .stat-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; margin-top: 1px; }
+
+        .pb-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .pb-card {
+            background-color: var(--input-bg);
+            padding: 8px 4px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid var(--card-border);
+        }
+
+        .pb-event { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+        .pb-time { font-weight: 900; color: var(--accent-green-bright); font-size: 14px; margin: 2px 0; }
+        .pb-year { font-size: 9px; color: var(--text-muted); }
+
+        /* Chat System */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-body {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .chat-bubble {
+            max-width: 84%;
+            padding: 9px 12px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            line-height: 1.4;
+        }
+
+        .chat-bubble.other {
+            background-color: #141f16;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+            border: 1px solid var(--card-border);
+        }
+
+        .chat-bubble.self {
+            background-color: #193c20;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+            border: 1px solid var(--accent-green);
+        }
+
+        .chat-author {
+            font-size: 9.5px;
+            color: var(--accent-green-bright);
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+
+        .chat-input-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: var(--card-bg);
+            border-top: 1px solid var(--card-border);
+        }
+
+        .chat-input-bar input {
+            flex: 1;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            padding: 9px 12px;
+            border-radius: 18px;
+            color: #fff;
+            outline: none;
+            font-size: 12px;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.88);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .auth-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            width: 90%;
+            max-width: 400px;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .auth-step { display: none; }
+        .auth-step.active { display: block; }
+
+        .auth-title { font-size: 18px; font-weight: 900; margin-bottom: 4px; }
+        .auth-subtitle { font-size: 11.5px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.4; }
+
+        .form-group { margin-bottom: 11px; }
+        .form-label { display: block; font-size: 9.5px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; font-weight: 700; }
+        .form-input { width: 100%; background-color: var(--input-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px; color: #fff; font-size: 12.5px; outline: none; }
+        .form-input:focus { border-color: var(--accent-green-bright); }
+
+        .otp-container { display: flex; justify-content: space-between; gap: 6px; margin: 16px 0; }
+        .otp-input { width: 42px; height: 48px; background-color: var(--input-bg); border: 1px solid var(--card-border); border-radius: 10px; text-align: center; font-size: 18px; font-weight: 900; color: var(--accent-green-bright); outline: none; }
+
+        .btn-close-modal {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .tier-card {
+            background-color: var(--input-bg);
+            border: 2px solid var(--card-border);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .tier-card.selected {
+            border-color: var(--accent-green-bright);
+            background-color: rgba(48, 227, 48, 0.05);
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .payment-option.selected {
+            border-color: var(--accent-green-bright);
+            background-color: rgba(48, 227, 48, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-frame">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="logo-container" onclick="switchTab('home-tab', document.querySelector('.nav-item'))">
+                <span class="logo-icon">▲</span>
+                <span class="logo-text">ATHLON</span>
+            </div>
+            <div class="header-actions">
+                <span class="role-badge" id="role-badge" onclick="toggleRoleView()">Athlete View</span>
+                <button class="btn-auth-header" onclick="openAuthModal()">Free Sign In</button>
+            </div>
+        </header>
+
+        <!-- SUB NAV STRIP -->
+        <div class="sub-nav-strip">
+            <button class="sub-nav-btn active" onclick="switchTab('home-tab', this)">Home</button>
+            <button class="sub-nav-btn" onclick="switchTab('discover-tab', this)">Discover</button>
+            <button class="sub-nav-btn" onclick="switchTab('experts-tab', this)">Experts</button>
+            <button class="sub-nav-btn" onclick="switchTab('recovery-tab', this)">Recovery</button>
+            <button class="sub-nav-btn" onclick="switchTab('coach-tab', this)">PRO Dashboard</button>
+            <button class="sub-nav-btn" onclick="switchTab('opportunities-tab', this)">Opportunities</button>
+        </div>
+
+        <!-- MAIN SCROLL CONTENT AREA -->
+        <main class="content-area">
+
+            <!-- 1. HOME FEED TAB -->
+            <section id="home-tab" class="tab-content active">
+                <div class="story-bar">
+                    <div class="story-item" onclick="openAuthModal()">
+                        <div class="story-avatar-wrapper">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100" class="story-avatar" alt="You">
+                            <div class="add-story-btn">+</div>
+                        </div>
+                        <span>Your Story</span>
+                    </div>
+                    <div class="story-item">
+                        <div class="story-avatar-wrapper">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" class="story-avatar">
+                        </div>
+                        <span>Tapiwa</span>
+                    </div>
+                    <div class="story-item">
+                        <div class="story-avatar-wrapper">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100" class="story-avatar">
+                        </div>
+                        <span>Sarah K.</span>
+                    </div>
+                    <div class="story-item">
+                        <div class="story-avatar-wrapper">
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100" class="story-avatar">
+                        </div>
+                        <span>Noah L.</span>
+                    </div>
+                </div>
+
+                <div class="card" style="background: linear-gradient(135deg, #101c13 0%, #0a130c 100%); border-color: var(--accent-green);">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <span style="font-size:9.5px; color:var(--accent-green-bright); font-weight:800; text-transform:uppercase;">100% Free Public Platform</span>
+                            <h4 style="margin-top:2px;">Welcome to ATHLON</h4>
+                            <p style="font-size:11px; color:var(--text-muted);">Create your profile, post results, and track PBs for FREE.</p>
+                        </div>
+                        <button class="btn-small" onclick="openAuthModal()">Join Free</button>
+                    </div>
+                </div>
+
+                <!-- Feed Post 1 -->
+                <article class="post-card">
+                    <div class="post-header">
+                        <img src="https://images.unsplash.com/photo-1531891437562-4301cf35b7e4?w=100" class="post-avatar" alt="Carter">
+                        <div class="post-user-info">
+                            <h4>Carter Tembo <span>🇿🇼</span> <span style="color:var(--accent-green-bright); font-size:9.5px;">✔ Athlete</span></h4>
+                            <p>Zimbabwe • 400m Specialist • 2h ago</p>
+                        </div>
+                    </div>
+                    <p class="post-text">Block velocity feeling fast ahead of national team selection! ⚡<br><strong style="color:var(--accent-green-bright); font-size:15px;">48.21s 400m New PB</strong></p>
+                    <img src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=600" class="post-media" alt="Runner">
+                    <div class="post-actions">
+                        <div class="post-action-btn" onclick="toggleLike(this)">❤️ <span>342</span></div>
+                        <div class="post-action-btn">💬 <span>28</span></div>
+                        <div class="post-action-btn">🔄 <span>12</span></div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- 2. DISCOVER ATHLETES TAB -->
+            <section id="discover-tab" class="tab-content">
+                <div class="search-bar">
+                    🔍 <input type="text" placeholder="Search athletes by sport, name, or country..." onkeyup="filterDiscover(this.value)">
+                </div>
+
+                <div class="filter-tags">
+                    <div class="tag active">All Sports</div>
+                    <div class="tag">Track & Field</div>
+                    <div class="tag">400m</div>
+                    <div class="tag">Basketball</div>
+                </div>
+
+                <div style="padding: 10px 14px 4px 14px; font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Suggested Athletes</div>
+
+                <div class="list-item discover-card">
+                    <div class="list-left">
+                        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100" class="post-avatar">
+                        <div>
+                            <h4>Liam Odhiambo 🇰🇪</h4>
+                            <p style="font-size: 11px; color: var(--text-muted);">Kenya • 400m • PB: 45.67s</p>
+                        </div>
+                    </div>
+                    <button class="btn-small-outline" onclick="toggleFollow(this)">Follow</button>
+                </div>
+
+                <div class="list-item discover-card">
+                    <div class="list-left">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100" class="post-avatar">
+                        <div>
+                            <h4>Aaliyah Johnson 🇺🇸</h4>
+                            <p style="font-size: 11px; color: var(--text-muted);">USA • High Jump • 2.01m</p>
+                        </div>
+                    </div>
+                    <button class="btn-small-outline" onclick="toggleFollow(this)">Follow</button>
+                </div>
+            </section>
+
+            <!-- 3. EXPERTS MARKETPLACE TAB -->
+            <section id="experts-tab" class="tab-content">
+                <div class="search-bar">
+                    🔍 <input type="text" placeholder="Search coaches, physios, sports scientists...">
+                </div>
+
+                <div class="filter-tags">
+                    <div class="tag active">All Experts</div>
+                    <div class="tag">🏃 Coaching</div>
+                    <div class="tag">🩹 Recovery & Physio</div>
+                    <div class="tag">🧪 Sports Science</div>
+                </div>
+
+                <div class="list-item">
+                    <div class="list-left">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" class="post-avatar">
+                        <div>
+                            <h4>Coach Brian Moyo ✔ <span style="font-size:10px; color:gold;">★ 4.9</span></h4>
+                            <p style="font-size: 11px; color: var(--text-muted);">Sprint Specialist • Zimbabwe 🇿🇼</p>
+                        </div>
+                    </div>
+                    <button class="btn-small" onclick="openBookingModal('Coach Brian Moyo')">Book</button>
+                </div>
+
+                <div class="list-item">
+                    <div class="list-left">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100" class="post-avatar">
+                        <div>
+                            <h4>Physio Amanda Dube ✔ <span style="font-size:10px; color:gold;">★ 5.0</span></h4>
+                            <p style="font-size: 11px; color: var(--text-muted);">Injury Rehab • South Africa 🇿🇦</p>
+                        </div>
+                    </div>
+                    <button class="btn-small" onclick="openBookingModal('Physio Amanda Dube')">Book</button>
+                </div>
+            </section>
+
+            <!-- 4. RECOVERY SYSTEM TAB -->
+            <section id="recovery-tab" class="tab-content">
+                <div class="recovery-header-card">
+                    <div style="display:flex; justify-content:space-between;">
+                        <div>
+                            <span style="font-size:9.5px; color:var(--accent-green-bright); font-weight:800; text-transform:uppercase;">ATHLON RECOVERY SYSTEM</span>
+                            <h3 style="margin-top:2px;">Hamstring Strain (Right)</h3>
+                            <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">Physio: Dr. Tinashe Madziva</p>
+                        </div>
+                        <span style="font-size:9.5px; background:#18241b; padding:4px 8px; border-radius:10px; height:max-content; color:var(--accent-green-bright); font-weight:700;">Phase 2: Rehab</span>
+                    </div>
+
+                    <div class="progress-meter-container">
+                        <div class="progress-circle">
+                            <div class="progress-circle-inner" id="recovery-percentage">68%</div>
+                        </div>
+                        <div>
+                            <h4 style="font-size:12.5px;">Return-to-Sport Progress</h4>
+                            <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">Estimated return: 3 weeks</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="padding: 0 14px 6px 14px; font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Today's Rehabilitation Routine</div>
+
+                <div style="padding: 0 14px;">
+                    <div class="exercise-item">
+                        <div>
+                            <h4 style="font-size:12.5px;">1. Dynamic Warm-Up</h4>
+                            <p style="font-size:10.5px; color:var(--text-muted);">10 mins • Light Mobility</p>
+                        </div>
+                        <div class="checkbox-custom checked" onclick="toggleCheck(this)">✓</div>
+                    </div>
+
+                    <div class="exercise-item">
+                        <div>
+                            <h4 style="font-size:12.5px;">2. Nordic Hamstring Curls</h4>
+                            <p style="font-size:10.5px; color:var(--text-muted);">3 Sets × 6 Reps • Slow Eccentric</p>
+                        </div>
+                        <div class="checkbox-custom checked" onclick="toggleCheck(this)">✓</div>
+                    </div>
+
+                    <div class="exercise-item">
+                        <div>
+                            <h4 style="font-size:12.5px;">3. Single-Leg Glute Bridges</h4>
+                            <p style="font-size:10.5px; color:var(--text-muted);">3 Sets × 12 Reps</p>
+                        </div>
+                        <div class="checkbox-custom" onclick="toggleCheck(this)"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. COACH PRO DASHBOARD TAB -->
+            <section id="coach-tab" class="tab-content">
+                <div class="card" style="background: linear-gradient(135deg, #121c15 0%, #0d140e 100%);">
+                    <h2>ATHLON PRO Dashboard</h2>
+                    <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Head Coach Overview & Athlete Monitoring</p>
+
+                    <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:10px; margin-top:12px;">
+                        <div style="background:var(--input-bg); padding:10px; border-radius:10px; border:1px solid var(--card-border);">
+                            <span style="font-size:9.5px; color:var(--text-muted);">ATHLETES MANAGED</span>
+                            <h3 style="color:var(--accent-green-bright); font-size:20px; margin-top:2px;">12</h3>
+                        </div>
+                        <div style="background:var(--input-bg); padding:10px; border-radius:10px; border:1px solid var(--card-border);">
+                            <span style="font-size:9.5px; color:var(--text-muted);">SESSIONS THIS MONTH</span>
+                            <h3 style="color:var(--accent-green-bright); font-size:20px; margin-top:2px;">28</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="padding: 0 14px 6px 14px; font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Athlete Roster</div>
+
+                <div class="list-item">
+                    <div class="list-left">
+                        <img src="https://images.unsplash.com/photo-1531891437562-4301cf35b7e4?w=100" class="post-avatar">
+                        <div>
+                            <h4>Carter Tembo 🇿🇼</h4>
+                            <p style="font-size: 11px; color: var(--text-muted);">400m • PB: 48.21s</p>
+                        </div>
+                    </div>
+                    <span style="color:var(--accent-green-bright); font-size:11px; font-weight:800;">Optimal</span>
+                </div>
+            </section>
+
+            <!-- 6. MESSAGES & LIVE CHAT TAB -->
+            <section id="messages-tab" class="tab-content">
+                <div class="chat-container">
+                    <div class="filter-tags" style="padding-top:10px;">
+                        <div class="tag active">Primary Chat</div>
+                        <div class="tag">World 400m Group</div>
+                    </div>
+
+                    <div class="chat-body" id="chat-messages-box">
+                        <div class="chat-bubble other">
+                            <div class="chat-author">Coach Brian Moyo 🇿🇼</div>
+                            Great workout session today! Block acceleration is improving. 💪
+                        </div>
+                        <div class="chat-bubble self">
+                            <div class="chat-author">You</div>
+                            Thanks Coach! What is the target split for tomorrow's 200m workout?
+                        </div>
+                    </div>
+
+                    <div class="chat-input-bar">
+                        <input type="text" id="chat-input-field" placeholder="Type a message to Coach Brian...">
+                        <button class="btn-small" onclick="sendChatMessage()">Send</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. OPPORTUNITIES & SCHOLARSHIPS TAB -->
+            <section id="opportunities-tab" class="tab-content">
+                <div class="filter-tags" style="padding-top:10px;">
+                    <div class="tag active">All</div>
+                    <div class="tag">Scholarships</div>
+                    <div class="tag">Trials</div>
+                    <div class="tag">Camps</div>
+                </div>
+
+                <div class="card">
+                    <span style="font-size:9.5px; color:var(--accent-green-bright); font-weight:800; text-transform:uppercase;">Full Scholarship</span>
+                    <h4 style="margin-top:2px;">Athletics Track & Field Scholarship</h4>
+                    <p style="font-size:11.5px; color:var(--text-muted);">University of Oregon, USA</p>
+                    <button class="btn-small" style="margin-top:10px;" onclick="alert('Application details saved to your profile.')">Apply Now</button>
+                </div>
+
+                <div class="card">
+                    <span style="font-size:9.5px; color:gold; font-weight:800; text-transform:uppercase;">National Trials</span>
+                    <h4 style="margin-top:2px;">Team South Africa Junior Trials</h4>
+                    <p style="font-size:11.5px; color:var(--text-muted);">Pretoria, SA • June 15</p>
+                    <button class="btn-small-outline" style="margin-top:10px;" onclick="alert('Trial location added to your calendar.')">Register Interest</button>
+                </div>
+            </section>
+
+            <!-- 8. ATHLETE PROFILE TAB -->
+            <section id="profile-tab" class="tab-content">
+                <div class="profile-cover"></div>
+                <div class="profile-header-info">
+                    <img src="https://images.unsplash.com/photo-1531891437562-4301cf35b7e4?w=200" class="profile-avatar-large" alt="Carter Tembo">
+                    <h2 style="margin-top: 6px;">Carter Tembo 🇿🇼</h2>
+                    <p style="color: var(--text-muted); font-size: 12px;">Zimbabwe • Track & Field • 400m Specialist</p>
+
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <div class="stat-val">156</div>
+                            <div class="stat-label">Posts</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-val">2.4K</div>
+                            <div class="stat-label">Followers</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-val">980</div>
+                            <div class="stat-label">Following</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Personal Bests (PB)</span>
+                        <span style="font-size:11px; color:var(--accent-green-bright); font-weight:700; cursor:pointer;" onclick="promptAddPB()">+ Add Result</span>
+                    </div>
+                    <div class="pb-grid" id="pb-container">
+                        <div class="pb-card">
+                            <div class="pb-event">100m</div>
+                            <div class="pb-time">10.91s</div>
+                            <div class="pb-year">2024</div>
+                        </div>
+                        <div class="pb-card">
+                            <div class="pb-event">200m</div>
+                            <div class="pb-time">21.84s</div>
+                            <div class="pb-year">2025</div>
+                        </div>
+                        <div class="pb-card">
+                            <div class="pb-event">400m</div>
+                            <div class="pb-time">48.21s</div>
+                            <div class="pb-year">2025</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- BOTTOM NAV -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="switchTab('home-tab', this)">
+                <span class="nav-item-icon">🏠</span>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('discover-tab', this)">
+                <span class="nav-item-icon">🔍</span>
+                <span>Discover</span>
+            </button>
+            <button class="nav-item" onclick="openAuthModal()">
+                <div class="nav-item-add">+</div>
+            </button>
+            <button class="nav-item" onclick="switchTab('messages-tab', this)">
+                <span class="nav-item-icon">💬</span>
+                <span>Chat</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('profile-tab', this)">
+                <span class="nav-item-icon">👤</span>
+                <span>Profile</span>
+            </button>
+        </nav>
+
+        <!-- MODAL 1: FREE AUTH & OTP VERIFICATION -->
+        <div id="authModal" class="modal-overlay">
+            <div class="auth-card">
+                <button class="btn-close-modal" onclick="closeAuthModal()">✕</button>
+
+                <!-- STEP 1: FREE SIGN IN / UP -->
+                <div id="step-register" class="auth-step active">
+                    <div class="auth-title">Free Sign In / Sign Up</div>
+                    <div class="auth-subtitle">Join thousands of verified athletes worldwide. 100% Free.</div>
+
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input id="user-name-input" type="text" class="form-input" placeholder="e.g. Carter Tembo">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email or Phone Number</label>
+                        <input id="user-contact-input" type="text" class="form-input" placeholder="carter@example.com or +263 77 123 4567">
+                    </div>
+
+                    <button class="btn-submit" onclick="sendFreeOTP()">Send Verification Code</button>
+                </div>
+
+                <!-- STEP 2: OTP VERIFICATION -->
+                <div id="step-verify" class="auth-step">
+                    <div class="auth-title">Verify 6-Digit Code</div>
+                    <div class="auth-subtitle">Enter the verification code sent to <br><strong id="otp-target" style="color:#fff;"></strong></div>
+
+                    <div class="otp-container">
+                        <input type="text" maxlength="1" class="otp-input" oninput="moveToNext(this, 1)">
+                        <input type="text" maxlength="1" class="otp-input" oninput="moveToNext(this, 2)">
+                        <input type="text" maxlength="1" class="otp-input" oninput="moveToNext(this, 3)">
+                        <input type="text" maxlength="1" class="otp-input" oninput="moveToNext(this, 4)">
+                        <input type="text" maxlength="1" class="otp-input" oninput="moveToNext(this, 5)">
+                        <input type="text" maxlength="1" class="otp-input" oninput="moveToNext(this, 6)">
+                    </div>
+
+                    <button class="btn-submit" onclick="confirmFreeOTP()">Verify & Confirm</button>
+                </div>
+
+                <!-- STEP 3: SUCCESS -->
+                <div id="step-success" class="auth-step" style="text-align:center;">
+                    <div style="font-size: 38px; margin-bottom: 6px;">✅</div>
+                    <div class="auth-title">Account Verified!</div>
+                    <div class="auth-subtitle">Welcome to ATHLON. Your free account is now active.</div>
+                    <button class="btn-submit" onclick="closeAuthModal()">Go to Dashboard</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 2: BOOKING SESSION MODAL -->
+        <div id="bookingModal" class="modal-overlay">
+            <div class="auth-card">
+                <button class="btn-close-modal" onclick="closeBookingModal()">✕</button>
+                <div class="auth-title">Book Expert Session</div>
+                <div class="auth-subtitle" id="booking-expert-name">Consultation Booking</div>
+
+                <div class="form-group">
+                    <label class="form-label">Select Date</label>
+                    <input type="date" class="form-input" value="2026-05-20">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Session Format</label>
+                    <select class="form-input" style="color:#fff;">
+                        <option>Video Consultation</option>
+                        <option>In-Person Assessment</option>
+                        <option>Training Review</option>
+                    </select>
+                </div>
+
+                <button class="btn-submit" onclick="confirmBooking()">Confirm Appointment</button>
+            </div>
+        </div>
+
+        <!-- MODAL 3: PRO SUBSCRIPTION MODAL -->
+        <div id="subscriptionModal" class="modal-overlay">
+            <div class="auth-card">
+                <button class="btn-close-modal" onclick="closeSubscriptionModal()">✕</button>
+
+                <div id="sub-step-select" class="auth-step active">
+                    <div class="auth-title">ATHLON PRO Upgrades</div>
+                    <div class="auth-subtitle">Optional premium subscriptions for performance science & coaching dashboards.</div>
+
+                    <div class="tier-card selected" onclick="selectTier(this, 0.00, 'Free Athlete')">
+                        <div style="display:flex; justify-content:space-between;">
+                            <h4>Free Athlete Tier</h4>
+                            <span style="color:var(--accent-green-bright); font-weight:800;">FREE</span>
+                        </div>
+                        <p style="font-size:11px; color:var(--text-muted); margin-top:3px;">Full social access, profile, PBs, chat & opportunities</p>
+                    </div>
+
+                    <div class="tier-card" onclick="selectTier(this, 3.00, 'Pro Athlete')">
+                        <div style="display:flex; justify-content:space-between;">
+                            <h4>Pro Athlete Tier</h4>
+                            <span style="color:gold; font-weight:900;">$3.00 / mo</span>
+                        </div>
+                        <p style="font-size:11px; color:var(--text-muted); margin-top:3px;">Advanced sports science analytics & rehab plan tools</p>
+                    </div>
+
+                    <div class="tier-card" onclick="selectTier(this, 10.00, 'Coach PRO')">
+                        <div style="display:flex; justify-content:space-between;">
+                            <h4>Coach / Expert PRO</h4>
+                            <span style="color:var(--accent-green-bright); font-weight:800;">$10.00 / mo</span>
+                        </div>
+                        <p style="font-size:11px; color:var(--text-muted); margin-top:3px;">Manage athlete rosters, training plans & booking calendar</p>
+                    </div>
+
+                    <button class="btn-submit" onclick="goToCheckout()">Continue</button>
+                </div>
+
+                <div id="sub-step-payment" class="auth-step">
+                    <div class="auth-title">Checkout Gateway</div>
+                    <div class="auth-subtitle">Total Due: <strong id="checkout-total" style="color:var(--accent-green-bright); font-size:15px;">$3.00 USD</strong></div>
+
+                    <div class="payment-option selected" onclick="selectPayment(this)">
+                        <span>💳 Visa / Mastercard / Paynow</span>
+                        <span>✓</span>
+                    </div>
+
+                    <div class="payment-option" onclick="selectPayment(this)">
+                        <span>📱 EcoCash / Mobile Money</span>
+                    </div>
+
+                    <div class="payment-option" onclick="selectPayment(this)">
+                        <span>🅿️ PayPal Direct Checkout</span>
+                    </div>
+
+                    <button class="btn-submit" onclick="processSubPayment()">Complete Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isCoachView = false;
+        let selectedSubAmount = 0.00;
+        let selectedSubName = 'Free Athlete';
+
+        // TAB SWITCHER
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.sub-nav-btn, .nav-item').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            if (element) element.classList.add('active');
+        }
+
+        // ROLE VIEW SWITCHER
+        function toggleRoleView() {
+            const badge = document.getElementById('role-badge');
+            if (!isCoachView) {
+                switchTab('coach-tab', null);
+                badge.innerText = 'PRO Coach View';
+                badge.style.borderColor = 'gold';
+                badge.style.color = 'gold';
+                isCoachView = true;
+            } else {
+                switchTab('home-tab', document.querySelector('.nav-item'));
+                badge.innerText = 'Athlete View';
+                badge.style.borderColor = 'var(--accent-green)';
+                badge.style.color = 'var(--accent-green-bright)';
+                isCoachView = false;
+            }
+        }
+
+        // REHAB CHECKLIST TOGGLE
+        function toggleCheck(box) {
+            box.classList.toggle('checked');
+            box.innerText = box.classList.contains('checked') ? '✓' : '';
+        }
+
+        // LIKE TOGGLE
+        function toggleLike(btn) {
+            const span = btn.querySelector('span');
+            let count = parseInt(span.innerText);
+            if (btn.classList.contains('liked')) {
+                btn.classList.remove('liked');
+                span.innerText = count - 1;
+            } else {
+                btn.classList.add('liked');
+                span.innerText = count + 1;
+            }
+        }
+
+        // FOLLOW TOGGLE
+        function toggleFollow(btn) {
+            if (btn.innerText === 'Follow') {
+                btn.innerText = 'Following';
+                btn.style.background = 'var(--accent-green-bright)';
+                btn.style.color = '#000';
+            } else {
+                btn.innerText = 'Follow';
+                btn.style.background = 'transparent';
+                btn.style.color = 'var(--accent-green-bright)';
+            }
+        }
+
+        // CHAT MESSAGE SENDER
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input-field');
+            if (!input.value.trim()) return;
+
+            const box = document.getElementById('chat-messages-box');
+            const msg = document.createElement('div');
+            msg.className = 'chat-bubble self';
+            msg.innerHTML = `<div class="chat-author">You</div>${input.value}`;
+            box.appendChild(msg);
+
+            input.value = '';
+            box.scrollTop = box.scrollHeight;
+
+            setTimeout(() => {
+                const reply = document.createElement('div');
+                reply.className = 'chat-bubble other';
+                reply.innerHTML = `<div class="chat-author">Coach Brian Moyo 🇿🇼</div>Target is 22.1s for the first 200m. Focus on relaxed acceleration! 💪`;
+                box.appendChild(reply);
+                box.scrollTop = box.scrollHeight;
+            }, 1200);
+        }
+
+        // ADD PERSONAL BEST (PB)
+        function promptAddPB() {
+            const event = prompt('Enter Event Name (e.g. 400m):');
+            const time = prompt('Enter Result (e.g. 47.90s):');
+            if (event && time) {
+                const container = document.getElementById('pb-container');
+                const pbCard = document.createElement('div');
+                pbCard.className = 'pb-card';
+                pbCard.innerHTML = `<div class="pb-event">${event}</div><div class="pb-time">${time}</div><div class="pb-year">2026</div>`;
+                container.appendChild(pbCard);
+            }
+        }
+
+        // SEARCH FILTER FOR DISCOVER TAB
+        function filterDiscover(query) {
+            const cards = document.querySelectorAll('.discover-card');
+            cards.forEach(card => {
+                if (card.innerText.toLowerCase().includes(query.toLowerCase())) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // MODAL 1: AUTH & OTP
+        function openAuthModal() {
+            document.getElementById('authModal').classList.add('active');
+            showAuthStep('step-register');
+        }
+        function closeAuthModal() { document.getElementById('authModal').classList.remove('active'); }
+        function showAuthStep(stepId) {
+            document.querySelectorAll('#authModal .auth-step').forEach(s => s.classList.remove('active'));
+            document.getElementById(stepId).classList.add('active');
+        }
+        function sendFreeOTP() {
+            const val = document.getElementById('user-contact-input').value || 'carter@example.com';
+            document.getElementById('otp-target').innerText = val;
+            showAuthStep('step-verify');
+        }
+        function moveToNext(el, idx) {
+            if (el.value.length === 1) {
+                const inputs = document.querySelectorAll('.otp-input');
+                if (idx < inputs.length) inputs[idx].focus();
+            }
+        }
+        function confirmFreeOTP() { showAuthStep('step-success'); }
+
+        // MODAL 2: BOOKING
+        function openBookingModal(expertName) {
+            document.getElementById('booking-expert-name').innerText = `Consultation with ${expertName}`;
+            document.getElementById('bookingModal').classList.add('active');
+        }
+        function closeBookingModal() { document.getElementById('bookingModal').classList.remove('active'); }
+        function confirmBooking() {
+            closeBookingModal();
+            alert('Booking request sent successfully! Check your calendar for confirmation.');
+        }
+
+        // MODAL 3: PRO SUBSCRIPTION
+        function openSubscriptionModal() {
+            document.getElementById('subscriptionModal').classList.add('active');
+            showSubStep('sub-step-select');
+        }
+        function closeSubscriptionModal() { document.getElementById('subscriptionModal').classList.remove('active'); }
+        function showSubStep(stepId) {
+            document.querySelectorAll('#subscriptionModal .auth-step').forEach(s => s.classList.remove('active'));
+            document.getElementById(stepId).classList.add('active');
+        }
+        function selectTier(card, amount, name) {
+            document.querySelectorAll('.tier-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedSubAmount = amount;
+            selectedSubName = name;
+        }
+        function selectPayment(opt) {
+            document.querySelectorAll('.payment-option').forEach(p => p.classList.remove('selected'));
+            opt.classList.add('selected');
+        }
+        function goToCheckout() {
+            if (selectedSubAmount === 0) {
+                closeSubscriptionModal();
+                alert('You are on the Free Athlete Tier ($0.00).');
+                return;
+            }
+            document.getElementById('checkout-total').innerText = `$${selectedSubAmount.toFixed(2)} USD (${selectedSubName})`;
+            showSubStep('sub-step-payment');
+        }
+        function processSubPayment() {
+            closeSubscriptionModal();
+            alert('PRO Subscription authorized successfully!');
+        }
+    </script>
+</body>
+</html>
